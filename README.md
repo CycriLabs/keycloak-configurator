@@ -49,7 +49,7 @@ lists all commands that are available. Currently, five commands are supported:
 * `diff` - Reports all differences between a Keycloak instance and the local configuration
 * `export-secrets` - Exports secrets of all clients of the given realm
 * `rotate-secrets` - Rotates secrets of all clients of the given realm
-* `export-entities` - Exports entities of the given realm, optionally filtered by type or name
+* `export-entities` - Exports entities of the given realm or all realms, optionally filtered by type or name
 
 Each command supports a set of options that can be listed by executing it with `-h` or `--help`.
 
@@ -316,7 +316,8 @@ table lists all required and optional options of the `export-entities` sub-comma
 | `-n`, `--entity-name` | no       | The name of the entity to export.                                                          |
 | `-o`, `--output`      | no       | The path to the directory where the entities are exported to. Defaults to the working dir. |
 
-If no realm is provided, all realms are exported. If no client is provided, all clients
+If no realm is provided, all realms except `master` are exported. To export the `master` realm,
+provide it explicitly with `-r master`. If no client is provided, all clients
 of the given realm are exported. If no entity type is provided, all entity types are exported.
 If no entity name is provided, all entities of the given type are exported.
 

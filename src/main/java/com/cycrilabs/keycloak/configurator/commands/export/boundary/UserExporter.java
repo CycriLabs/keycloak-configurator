@@ -19,26 +19,24 @@ public class UserExporter extends AbstractExporter {
     }
 
     @Override
-    protected void exportEntity(final String entityName) {
-        keycloak.realm(configuration.getRealmName())
+    protected void exportEntity(final String realmName, final String entityName) {
+        keycloak.realm(realmName)
                 .users()
                 .search(entityName)
                 .forEach(user -> {
                     Log.infof("Exporting user '%s'.", user.getUsername());
-                    writeFile(JsonUtil.toJson(user), user.getUsername(),
-                            configuration.getRealmName());
+                    writeFile(JsonUtil.toJson(user), user.getUsername(), realmName);
                 });
     }
 
     @Override
-    protected void exportEntities() {
+    protected void exportEntities(final String realmName) {
         try {
-            final UsersResource users = keycloak.realm(configuration.getRealmName()).users();
+            final UsersResource users = keycloak.realm(realmName).users();
             PagingUtil.listAll(users::list)
                     .forEach(user -> {
                         Log.infof("Exporting user '%s'.", user.getUsername());
-                        writeFile(JsonUtil.toJson(user), user.getUsername(),
-                                configuration.getRealmName());
+                        writeFile(JsonUtil.toJson(user), user.getUsername(), realmName);
                     });
         } catch (final WebApplicationException e) {
             // if the user export fails, log the error and continue

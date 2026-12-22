@@ -17,24 +17,23 @@ public class RealmRoleExporter extends AbstractExporter {
     }
 
     @Override
-    protected void exportEntity(final String entityName) {
-        final RoleRepresentation entity = keycloak.realm(configuration.getRealmName())
+    protected void exportEntity(final String realmName, final String entityName) {
+        final RoleRepresentation entity = keycloak.realm(realmName)
                 .roles()
                 .get(entityName)
                 .toRepresentation();
         Log.infof("Exporting realm role '%s'.", entity.getName());
-        writeFile(JsonUtil.toJson(entity), entity.getName(), configuration.getRealmName());
+        writeFile(JsonUtil.toJson(entity), entity.getName(), realmName);
     }
 
     @Override
-    protected void exportEntities() {
-        keycloak.realm(configuration.getRealmName())
+    protected void exportEntities(final String realmName) {
+        keycloak.realm(realmName)
                 .roles()
                 .list()
                 .forEach(entity -> {
                     Log.infof("Exporting realm role '%s'.", entity.getName());
-                    writeFile(JsonUtil.toJson(entity), entity.getName(),
-                            configuration.getRealmName());
+                    writeFile(JsonUtil.toJson(entity), entity.getName(), realmName);
                 });
     }
 }

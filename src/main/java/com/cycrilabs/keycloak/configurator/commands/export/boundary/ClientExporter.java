@@ -15,28 +15,26 @@ public class ClientExporter extends AbstractExporter {
     }
 
     @Override
-    protected void exportEntity(final String entityName) {
-        keycloak.realm(configuration.getRealmName())
+    protected void exportEntity(final String realmName, final String entityName) {
+        keycloak.realm(realmName)
                 .clients()
                 .findAll()
                 .stream()
                 .filter(client -> client.getClientId().equals(entityName))
                 .forEach(client -> {
                     Log.infof("Exporting client '%s'.", client.getClientId());
-                    writeFile(JsonUtil.toJson(client), client.getClientId(),
-                            configuration.getRealmName());
+                    writeFile(JsonUtil.toJson(client), client.getClientId(), realmName);
                 });
     }
 
     @Override
-    protected void exportEntities() {
-        keycloak.realm(configuration.getRealmName())
+    protected void exportEntities(final String realmName) {
+        keycloak.realm(realmName)
                 .clients()
                 .findAll()
                 .forEach(client -> {
                     Log.infof("Exporting client '%s'.", client.getClientId());
-                    writeFile(JsonUtil.toJson(client), client.getClientId(),
-                            configuration.getRealmName());
+                    writeFile(JsonUtil.toJson(client), client.getClientId(), realmName);
                 });
     }
 }
