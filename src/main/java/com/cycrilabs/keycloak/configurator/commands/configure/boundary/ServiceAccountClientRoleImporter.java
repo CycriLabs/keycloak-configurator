@@ -15,7 +15,7 @@ import com.cycrilabs.keycloak.configurator.commands.configure.entity.Configurati
 import com.cycrilabs.keycloak.configurator.commands.configure.entity.ImporterStatus;
 import com.cycrilabs.keycloak.configurator.commands.configure.entity.ServiceUserClientRoleMappingDTO;
 import com.cycrilabs.keycloak.configurator.shared.entity.EntityType;
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 
 import io.quarkus.logging.Log;
 

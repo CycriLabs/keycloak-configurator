@@ -25,6 +25,7 @@ The configurator supports the following Keycloak API.
 | 3.3.x        | 3.34.1          | 26.0.8                        |
 | 3.4.x        | 3.34.1          | 26.0.8                        |
 | 3.5.x        | 3.34.1          | 26.0.8                        |
+| 3.6.x        | 4.0.2.1         | 26.0.13                       |
 
 Previous to version 3.x, the Keycloak version itself is tracked:
 
@@ -394,7 +395,7 @@ In case of configuring existing keycloak container in docker-compose. This can b
 ```docker-compose
 services:
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2
+    image: quay.io/keycloak/keycloak:26.8.4
     environment:
       KC_HTTP_RELATIVE_PATH: auth
       KC_BOOTSTRAP_ADMIN_USERNAME: admin

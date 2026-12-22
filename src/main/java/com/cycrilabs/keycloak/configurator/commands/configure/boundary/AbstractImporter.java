@@ -20,7 +20,7 @@ import com.cycrilabs.keycloak.configurator.commands.configure.entity.ImporterSta
 import com.cycrilabs.keycloak.configurator.shared.boundary.KeycloakCache;
 import com.cycrilabs.keycloak.configurator.shared.control.ConfigurationEntityLoader;
 import com.cycrilabs.keycloak.configurator.shared.entity.EntityType;
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 
 import io.quarkus.logging.Log;
 

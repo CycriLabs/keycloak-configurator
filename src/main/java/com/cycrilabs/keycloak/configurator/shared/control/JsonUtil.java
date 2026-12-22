@@ -7,12 +7,15 @@ import java.nio.file.Path;
 
 import lombok.NoArgsConstructor;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import org.keycloak.representations.idm.RealmRepresentation;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import io.quarkus.logging.Log;
 
@@ -21,9 +24,14 @@ import io.quarkus.logging.Log;
  */
 @NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 public class JsonUtil {
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .enable(SerializationFeature.INDENT_OUTPUT);
+    // The defaults of Jackson 3 would sort the properties of exported files alphabetically and
+    // reject configuration files that contain null for a primitive field.
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builderWithJackson2Defaults()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .enable(SerializationFeature.INDENT_OUTPUT)
+            .annotationIntrospector(KeycloakJacksonProvider.annotationIntrospector())
+            .addMixIn(RealmRepresentation.class, RealmRepresentationMixIn.class)
+            .build();
 
     /**
      * Converts the given object to a JSON string.
@@ -35,7 +43,7 @@ public class JsonUtil {
     public static String toJson(final Object entity) {
         try {
             return OBJECT_MAPPER.writeValueAsString(entity);
-        } catch (final JsonProcessingException e) {
+        } catch (final JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -54,7 +62,7 @@ public class JsonUtil {
     public static <T> T fromJson(final String content, final Class<T> dtoClass) {
         try {
             return OBJECT_MAPPER.readValue(content, dtoClass);
-        } catch (final JsonProcessingException e) {
+        } catch (final JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -90,7 +98,7 @@ public class JsonUtil {
     public static <T> T fromJson(final String content, final TypeReference<T> dtoType) {
         try {
             return OBJECT_MAPPER.readValue(content, dtoType);
-        } catch (final JsonProcessingException e) {
+        } catch (final JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -133,7 +141,7 @@ public class JsonUtil {
     public static JsonNode readTree(final String content) {
         try {
             return OBJECT_MAPPER.readTree(content);
-        } catch (final JsonProcessingException e) {
+        } catch (final JacksonException e) {
             throw new IllegalStateException(e);
         }
     }

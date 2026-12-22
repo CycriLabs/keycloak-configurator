@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 
 import com.cycrilabs.keycloak.configurator.commands.diff.entity.FieldDifference;
 import com.cycrilabs.keycloak.configurator.commands.diff.entity.FieldDifferenceKind;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Compares a locally configured entity against its server counterpart.
@@ -158,7 +158,7 @@ public class JsonDiffEngine {
             final Consumer<FieldDifference> sink) {
         final List<String> onlyInLocal = new ArrayList<>();
         for (final JsonNode localElement : local) {
-            final String name = localElement.get(MATCH_FIELD_NAME).asText();
+            final String name = localElement.get(MATCH_FIELD_NAME).asString();
             final JsonNode serverElement = findByName(server, name);
             if (serverElement == null) {
                 onlyInLocal.add(name);
@@ -174,7 +174,7 @@ public class JsonDiffEngine {
 
         final List<String> onlyOnServer = new ArrayList<>();
         for (final JsonNode serverElement : server) {
-            final String name = serverElement.get(MATCH_FIELD_NAME).asText();
+            final String name = serverElement.get(MATCH_FIELD_NAME).asString();
             if (findByName(local, name) == null) {
                 onlyOnServer.add(name);
             }
@@ -222,10 +222,10 @@ public class JsonDiffEngine {
         if (local.isNumber() && server.isNumber()) {
             return local.decimalValue().compareTo(server.decimalValue()) == 0;
         }
-        if (local.isContainerNode() || server.isContainerNode()) {
+        if (local.isContainer() || server.isContainer()) {
             return local.equals(server);
         }
-        return local.asText().equals(server.asText());
+        return local.asString().equals(server.asString());
     }
 
     private static FieldDifference valueDifference(final String path, final JsonNode local,
@@ -236,7 +236,7 @@ public class JsonDiffEngine {
 
     private static JsonNode findByName(final JsonNode array, final String name) {
         for (final JsonNode element : array) {
-            if (name.equals(element.get(MATCH_FIELD_NAME).asText())) {
+            if (name.equals(element.get(MATCH_FIELD_NAME).asString())) {
                 return element;
             }
         }
@@ -248,7 +248,7 @@ public class JsonDiffEngine {
     }
 
     private static boolean isEmptyContainer(final JsonNode node) {
-        return node.isContainerNode() && node.isEmpty();
+        return node.isContainer() && node.isEmpty();
     }
 
     /**
@@ -268,7 +268,7 @@ public class JsonDiffEngine {
 
     private static boolean containsOnlyValues(final JsonNode array) {
         for (final JsonNode element : array) {
-            if (element.isContainerNode()) {
+            if (element.isContainer()) {
                 return false;
             }
         }
@@ -290,7 +290,7 @@ public class JsonDiffEngine {
     private static Set<String> toValueSet(final JsonNode array) {
         final Set<String> values = new LinkedHashSet<>();
         for (final JsonNode element : array) {
-            values.add(element.asText());
+            values.add(element.asString());
         }
         return values;
     }
@@ -319,10 +319,10 @@ public class JsonDiffEngine {
         if (node == null || node.isNull()) {
             return null;
         }
-        if (node.isTextual()) {
-            return "\"" + node.asText() + "\"";
+        if (node.isString()) {
+            return "\"" + node.asString() + "\"";
         }
-        if (node.isContainerNode()) {
+        if (node.isContainer()) {
             // A whole object or collection is rendered when it has no counterpart at all. It may
             // carry sensitive values further down, e.g. the credentials of a user. The rendered
             // node can be an element of a collection, so the context is taken from the path.
