@@ -1,3 +1,11 @@
+# [3.6.0](https://github.com/CycriLabs/keycloak-configurator/compare/3.5.0...3.6.0) (2026-12-22)
+
+
+### Features
+
+* bump quarkus to 4.0.2.1 ([3dd63ed](https://github.com/CycriLabs/keycloak-configurator/commit/3dd63ed44451132513ce21f382d1ac4ecf463115))
+* **export-entities:** export all realms if no realm is given ([#53](https://github.com/CycriLabs/keycloak-configurator/issues/53)) ([dea878c](https://github.com/CycriLabs/keycloak-configurator/commit/dea878c79e1d254b16990df64aa33e86b59338e5))
+
 # [3.5.0](https://github.com/CycriLabs/keycloak-configurator/compare/3.4.0...3.5.0) (2026-11-10)
 
 
