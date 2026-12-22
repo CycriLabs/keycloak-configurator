@@ -4,8 +4,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 
+import com.cycrilabs.keycloak.configurator.KeycloakTestServer;
+
 import io.quarkus.test.junit.main.Launch;
 import io.quarkus.test.junit.main.LaunchResult;
+import io.quarkus.test.junit.main.QuarkusMainLauncher;
 import io.quarkus.test.junit.main.QuarkusMainTest;
 
 @Order(3)
@@ -46,9 +49,11 @@ class DiffCommandTest {
      * the entities any other test creates, so the reported differences are deterministic.
      */
     @Test
-    @Launch(value = { "diff", "-s", "http://localhost:8080", "-u", "keycloak", "-p", "root", "-c",
-            "./src/test/resources/configuration-missing" }, exitCode = 1)
-    public void shouldReportMissingEntities_RealmDoesNotExistOnServer(final LaunchResult result) {
+    public void shouldReportMissingEntities_RealmDoesNotExistOnServer(final QuarkusMainLauncher launcher) {
+        final LaunchResult result = KeycloakTestServer.launch(launcher, "diff",
+                "-c", "./src/test/resources/configuration-missing");
+
+        Assertions.assertEquals(1, result.exitCode());
         final String output = result.getOutput();
 
         Assertions.assertTrue(output.contains("The server is not modified."));
@@ -64,9 +69,11 @@ class DiffCommandTest {
      * The flat file layout must be read by the 'diff' command as well.
      */
     @Test
-    @Launch(value = { "diff", "-s", "http://localhost:8080", "-u", "keycloak", "-p", "root", "-c",
-            "./src/test/resources/configuration-missing-flat", "--flat-files" }, exitCode = 1)
-    public void shouldReadFlatFileLayout(final LaunchResult result) {
+    public void shouldReadFlatFileLayout(final QuarkusMainLauncher launcher) {
+        final LaunchResult result = KeycloakTestServer.launch(launcher, "diff",
+                "-c", "./src/test/resources/configuration-missing-flat", "--flat-files");
+
+        Assertions.assertEquals(1, result.exitCode());
         final String output = result.getOutput();
 
         Assertions.assertTrue(output.contains("Using 'FlatFileConfigurationFileLoader'"));
@@ -78,9 +85,11 @@ class DiffCommandTest {
      * Comparing a single entity type must not report findings of any other type.
      */
     @Test
-    @Launch(value = { "diff", "-s", "http://localhost:8080", "-u", "keycloak", "-p", "root", "-c",
-            "./src/test/resources/configuration-missing", "-t", "realm" }, exitCode = 1)
-    public void shouldOnlyCompareGivenEntityType(final LaunchResult result) {
+    public void shouldOnlyCompareGivenEntityType(final QuarkusMainLauncher launcher) {
+        final LaunchResult result = KeycloakTestServer.launch(launcher, "diff",
+                "-c", "./src/test/resources/configuration-missing", "-t", "realm");
+
+        Assertions.assertEquals(1, result.exitCode());
         final String output = result.getOutput();
 
         Assertions.assertTrue(output.contains("Executing differ 'RealmDiffer'"));

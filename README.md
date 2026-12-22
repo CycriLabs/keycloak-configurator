@@ -512,3 +512,21 @@ Specify the log level via `-Dquarkus.log.level`. For example, to set the log lev
 ```bash
 mvn quarkus:dev "-Dquarkus.args=export-secrets -s http://localhost:8080 -u keycloak -p root -r eam -c ../keycloak-configuration-eam/secret-templates -o out" "-Dquarkus.log.level=INFO"
 ```
+
+### Running the tests
+
+The tests need a running Keycloak, which they **modify**. Start one with Docker, run the tests and
+stop it again:
+
+```bash
+./cli.sh --start
+mvn verify -Pgithub
+./cli.sh --stop
+```
+
+If another application already uses the ports 8080 or 5432, set different ones for the containers
+and the tests:
+
+```bash
+export KC_PORT=18080 DB_PORT=15432
+```
