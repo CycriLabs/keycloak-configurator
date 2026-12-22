@@ -30,10 +30,10 @@
         <maven.compiler.target>21</maven.compiler.target>
 
         <!-- Dependency versions -->
-        <quarkus.platform.version>3.34.1</quarkus.platform.version>
-        <quarkus.velocity.version>1.16.0</quarkus.velocity.version>
-        <keycloak-admin-client.version>26.0.8</keycloak-admin-client.version>
-        <lombok.version>1.18.44</lombok.version>
+        <quarkus.platform.version>4.0.2.1</quarkus.platform.version>
+        <quarkus.velocity.version>2.0.0</quarkus.velocity.version>
+        <keycloak-admin-client.version>26.0.13</keycloak-admin-client.version>
+        <lombok.version>1.18.48</lombok.version>
         <!-- /Dependency versions -->
 
         <!-- Extension versions -->
@@ -73,7 +73,7 @@
             </dependency>
             <dependency>
                 <groupId>org.keycloak</groupId>
-                <artifactId>keycloak-admin-client</artifactId>
+                <artifactId>keycloak-admin-client-jackson3</artifactId>
                 <version>${keycloak-admin-client.version}</version>
             </dependency>
         </dependencies>
@@ -109,7 +109,7 @@
 
         <dependency>
             <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-junit5</artifactId>
+            <artifactId>quarkus-junit</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -147,6 +147,14 @@
                     <compilerArgs>
                         <arg>-parameters</arg>
                     </compilerArgs>
+                    <!-- Java 23+ no longer runs annotation processors found on the classpath -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
             <plugin>
@@ -236,7 +244,8 @@
             </activation>
             <properties>
                 <skipITs>false</skipITs>
-                <quarkus.package.type>native</quarkus.package.type>
+                <quarkus.native.enabled>true</quarkus.native.enabled>
+                <quarkus.package.jar.enabled>false</quarkus.package.jar.enabled>
             </properties>
         </profile>
         <profile>

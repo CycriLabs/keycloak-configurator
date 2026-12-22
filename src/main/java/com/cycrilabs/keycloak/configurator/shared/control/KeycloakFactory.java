@@ -7,7 +7,6 @@ import jakarta.enterprise.inject.Produces;
 
 import org.jboss.resteasy.client.jaxrs.internal.ResteasyClientBuilderImpl;
 import org.keycloak.OAuth2Constants;
-import org.keycloak.admin.client.JacksonProvider;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.KeycloakBuilder;
 
@@ -35,7 +34,7 @@ public class KeycloakFactory {
                         .connectionPoolSize(20)
                         .readTimeout(5, TimeUnit.SECONDS)
                         .build()
-                        .register(JacksonProvider.class, 100))
+                        .register(new KeycloakJacksonProvider(), 100))
                 .build();
     }
 }

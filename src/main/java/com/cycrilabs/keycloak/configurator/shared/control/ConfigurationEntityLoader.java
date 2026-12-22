@@ -11,7 +11,7 @@ import jakarta.inject.Inject;
 import org.apache.velocity.Template;
 import org.apache.velocity.runtime.parser.ParseException;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 
 /**
  * Loads entities from local configuration files. Configuration files are Velocity templates,
