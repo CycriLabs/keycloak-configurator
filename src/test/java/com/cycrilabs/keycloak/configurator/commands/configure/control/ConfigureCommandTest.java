@@ -4,8 +4,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 
+import com.cycrilabs.keycloak.configurator.KeycloakTestServer;
+
 import io.quarkus.test.junit.main.Launch;
 import io.quarkus.test.junit.main.LaunchResult;
+import io.quarkus.test.junit.main.QuarkusMainLauncher;
 import io.quarkus.test.junit.main.QuarkusMainTest;
 
 @Order(1)
@@ -18,9 +21,11 @@ class ConfigureCommandTest {
     }
 
     @Test
-    @Launch(value = { "configure", "-s", "http://localhost:8080", "-u", "keycloak", "-p", "root",
-            "-c", "./src/test/resources/configuration" })
-    public void shouldRotateSecrete(final LaunchResult result) {
+    public void shouldConfigureRealms(final QuarkusMainLauncher launcher) {
+        final LaunchResult result = KeycloakTestServer.launch(launcher, "configure",
+                "-c", "./src/test/resources/configuration");
+
+        Assertions.assertEquals(0, result.exitCode());
         final String output = result.getOutput();
         Assertions.assertTrue(output.contains("Executing importer 'RealmImporter'"));
         Assertions.assertTrue(output.contains("Executing importer 'ComponentImporter'"));
