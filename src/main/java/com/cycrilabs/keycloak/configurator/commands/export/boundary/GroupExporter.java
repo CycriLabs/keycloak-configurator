@@ -18,26 +18,24 @@ public class GroupExporter extends AbstractExporter {
     }
 
     @Override
-    protected void exportEntity(final String entityName) {
-        final GroupsResource groups = keycloak.realm(configuration.getRealmName()).groups();
+    protected void exportEntity(final String realmName, final String entityName) {
+        final GroupsResource groups = keycloak.realm(realmName).groups();
         PagingUtil.listAll(groups::groups)
                 .stream()
                 .filter(group -> group.getName().equals(entityName))
                 .forEach(group -> {
                     Log.infof("Exporting group '%s'.", group.getName());
-                    writeFile(JsonUtil.toJson(group), group.getName(),
-                            configuration.getRealmName());
+                    writeFile(JsonUtil.toJson(group), group.getName(), realmName);
                 });
     }
 
     @Override
-    protected void exportEntities() {
-        final GroupsResource groups = keycloak.realm(configuration.getRealmName()).groups();
+    protected void exportEntities(final String realmName) {
+        final GroupsResource groups = keycloak.realm(realmName).groups();
         PagingUtil.listAll(groups::groups)
                 .forEach(group -> {
                     Log.infof("Exporting group '%s'.", group.getName());
-                    writeFile(JsonUtil.toJson(group), group.getName(),
-                            configuration.getRealmName());
+                    writeFile(JsonUtil.toJson(group), group.getName(), realmName);
                 });
     }
 }

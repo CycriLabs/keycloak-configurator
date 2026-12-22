@@ -99,6 +99,82 @@ class ExportEntitiesCommandTest {
                 files.stream().allMatch(f -> f.startsWith("realm-a/client-roles/blog/")));
     }
 
+    @Test
+    void shouldOnlyExportGivenRealm(final QuarkusMainLauncher launcher) throws IOException {
+        export(launcher, "-r", "realm-a");
+
+        Assertions.assertEquals(Set.of("realm-a"), exportedRealms());
+    }
+
+    @Test
+    void shouldExportAllRealmsExceptMaster_NoRealmGiven(final QuarkusMainLauncher launcher)
+            throws IOException {
+        export(launcher);
+
+        final Set<String> files = exportedFiles();
+        Assertions.assertTrue(files.contains("realm-a/realms/realm-a.json"));
+        Assertions.assertTrue(files.contains("realm-a/clients/blog.json"));
+        Assertions.assertTrue(files.contains("realm-a/users/alice@maildrop.cc.json"));
+        Assertions.assertTrue(files.contains("realm-b/realms/realm-b.json"));
+        Assertions.assertTrue(files.contains("realm-b/clients/projects.json"));
+        Assertions.assertTrue(
+                files.contains("realm-b/client-roles/projects/projects-create.json"));
+        Assertions.assertTrue(files.contains("realm-b/users/bob@maildrop.cc.json"));
+        Assertions.assertFalse(exportedRealms().contains("master"));
+    }
+
+    @Test
+    void shouldExportMaster_RealmGivenExplicitly(final QuarkusMainLauncher launcher)
+            throws IOException {
+        export(launcher, "-r", "master", "-t", "realm");
+
+        Assertions.assertEquals(Set.of("master/realms/master.json"), exportedFiles());
+    }
+
+    @Test
+    void shouldExportGivenEntityOfAllRealms_EntityIsMissingInSomeRealms(
+            final QuarkusMainLauncher launcher) throws IOException {
+        export(launcher, "-t", "realm-role", "-n", "projects-administration");
+
+        Assertions.assertEquals(Set.of("realm-b/realm-roles/projects-administration.json"),
+                exportedFiles());
+    }
+
+    @Test
+    void shouldExportGivenClientRole_RoleIsMissingInSomeClients(
+            final QuarkusMainLauncher launcher) throws IOException {
+        export(launcher, "-r", "realm-a", "-t", "client-role", "-n", "posts-create");
+
+        Assertions.assertEquals(Set.of("realm-a/client-roles/blog/posts-create.json"),
+                exportedFiles());
+    }
+
+    @Test
+    void shouldOnlyExportGivenRealm_RealmGivenAsEntityName(final QuarkusMainLauncher launcher)
+            throws IOException {
+        export(launcher, "-t", "realm", "-n", "realm-b");
+
+        Assertions.assertEquals(Set.of("realm-b/realms/realm-b.json"), exportedFiles());
+    }
+
+    @Test
+    void shouldFail_GivenRealmDoesNotExist(final QuarkusMainLauncher launcher)
+            throws IOException {
+        final LaunchResult result = KeycloakTestServer.launch(launcher, "export-entities", "-r",
+                "realm-unknown", "-o", output.toString());
+
+        Assertions.assertEquals(1, result.exitCode());
+        Assertions.assertEquals(Set.of(), exportedFiles());
+    }
+
+    @Test
+    void shouldFail_RealmGivenAsEntityNameDoesNotExist(final QuarkusMainLauncher launcher) {
+        final LaunchResult result = KeycloakTestServer.launch(launcher, "export-entities", "-t",
+                "realm", "-n", "realm-unknown", "-o", output.toString());
+
+        Assertions.assertEquals(1, result.exitCode());
+    }
+
     private void export(final QuarkusMainLauncher launcher, final String... options) {
         final LaunchResult result = KeycloakTestServer.launch(launcher, "export-entities",
                 Stream.concat(Stream.of("-o", output.toString()), Stream.of(options))
@@ -112,6 +188,12 @@ class ExportEntitiesCommandTest {
                     .map(file -> output.relativize(file).toString().replace('\\', '/'))
                     .collect(Collectors.toSet());
         }
+    }
+
+    private Set<String> exportedRealms() throws IOException {
+        return exportedFiles().stream()
+                .map(file -> file.substring(0, file.indexOf('/')))
+                .collect(Collectors.toSet());
     }
 
     private JsonNode read(final String file) {

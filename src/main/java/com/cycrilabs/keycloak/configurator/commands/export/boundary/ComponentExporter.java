@@ -17,24 +17,23 @@ public class ComponentExporter extends AbstractExporter {
     }
 
     @Override
-    protected void exportEntity(final String entityName) {
-        final ComponentRepresentation component = keycloak.realm(configuration.getRealmName())
+    protected void exportEntity(final String realmName, final String entityName) {
+        final ComponentRepresentation component = keycloak.realm(realmName)
                 .components()
                 .component(entityName)
                 .toRepresentation();
         Log.infof("Exporting component '%s'.", component.getName());
-        writeFile(JsonUtil.toJson(component), component.getName(), configuration.getRealmName());
+        writeFile(JsonUtil.toJson(component), component.getName(), realmName);
     }
 
     @Override
-    protected void exportEntities() {
-        keycloak.realm(configuration.getRealmName())
+    protected void exportEntities(final String realmName) {
+        keycloak.realm(realmName)
                 .components()
                 .query()
                 .forEach(component -> {
                     Log.infof("Exporting component '%s'.", component.getName());
-                    writeFile(JsonUtil.toJson(component), component.getName(),
-                            configuration.getRealmName());
+                    writeFile(JsonUtil.toJson(component), component.getName(), realmName);
                 });
     }
 }

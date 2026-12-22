@@ -1,9 +1,13 @@
 package com.cycrilabs.keycloak.configurator.commands.export.control;
 
 import java.util.Comparator;
+import java.util.List;
 
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
+
+import org.keycloak.admin.client.Keycloak;
+import org.keycloak.representations.idm.RealmRepresentation;
 
 import com.cycrilabs.keycloak.configurator.commands.export.boundary.AbstractExporter;
 import com.cycrilabs.keycloak.configurator.commands.export.entity.ExportEntitiesCommandConfiguration;
@@ -16,10 +20,12 @@ import picocli.CommandLine;
 
 @CommandLine.Command(name = "export-entities", mixinStandardHelpOptions = true)
 public class ExportEntitiesCommand implements Runnable {
+    private static final String REALM_MASTER = "master";
+
     @CommandLine.Mixin
     KeycloakOptions keycloakOptions;
     @CommandLine.Option(names = { "-r", "--realm" },
-            description = "Realm name to export entities from.")
+            description = "Realm name to export entities from. If not provided, all realms except 'master' are exported.")
     String realm;
     @CommandLine.Option(names = { "-c", "--client" },
             description = "Client name to export entities from.")
@@ -38,6 +44,8 @@ public class ExportEntitiesCommand implements Runnable {
     @Inject
     ExportEntitiesCommandConfiguration configuration;
     @Inject
+    Keycloak keycloak;
+    @Inject
     Instance<AbstractExporter> exporters;
 
     @Override
@@ -49,8 +57,28 @@ public class ExportEntitiesCommand implements Runnable {
             Log.infof("Exporting all entities.");
         }
 
-        exporters.stream()
+        final List<AbstractExporter> sortedExporters = exporters.stream()
                 .sorted(Comparator.comparingInt(AbstractExporter::getPriority))
-                .forEach(AbstractExporter::export);
+                .toList();
+        for (final String realmName : getRealmNames()) {
+            sortedExporters.forEach(exporter -> exporter.export(realmName));
+        }
+    }
+
+    private List<String> getRealmNames() {
+        // the name of a realm already identifies the realm to export
+        if (configuration.getEntityType() == EntityType.REALM
+                && configuration.getEntityName() != null) {
+            return List.of(configuration.getEntityName());
+        }
+        if (configuration.getRealmName() != null) {
+            return List.of(configuration.getRealmName());
+        }
+        return keycloak.realms()
+                .findAll()
+                .stream()
+                .map(RealmRepresentation::getRealm)
+                .filter(realmName -> !REALM_MASTER.equals(realmName))
+                .toList();
     }
 }

@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import jakarta.inject.Inject;
+import jakarta.ws.rs.NotFoundException;
 
 import org.keycloak.admin.client.Keycloak;
 
@@ -37,8 +38,15 @@ public abstract class AbstractExporter {
         }
     }
 
-    public void export() {
-        Log.infof("Executing exporter '%s'.", getClass().getSimpleName());
+    /**
+     * Exports the configured entities of the given realm.
+     *
+     * @param realmName
+     *         name of the realm to export from
+     */
+    public void export(final String realmName) {
+        Log.infof("Executing exporter '%s' for realm '%s'.", getClass().getSimpleName(),
+                realmName);
 
         if (configuration.getEntityType() != null && configuration.getEntityType() != getType()) {
             Log.infof("Skipping exporter '%s' for export type '%s'.", getClass().getSimpleName(),
@@ -47,9 +55,22 @@ public abstract class AbstractExporter {
         }
 
         if (configuration.getEntityName() != null) {
-            exportEntity(configuration.getEntityName());
+            exportEntityIfExists(realmName, configuration.getEntityName());
         } else {
-            exportEntities();
+            exportEntities(realmName);
+        }
+    }
+
+    private void exportEntityIfExists(final String realmName, final String entityName) {
+        try {
+            exportEntity(realmName, entityName);
+        } catch (final NotFoundException e) {
+            // when searching all realms, the entity does not have to exist in each of them, but a
+            // realm that is requested by its name must exist
+            if (configuration.getRealmName() != null || getType() == EntityType.REALM) {
+                throw e;
+            }
+            Log.infof("Realm '%s' has no %s '%s'.", realmName, getType().getName(), entityName);
         }
     }
 
@@ -59,7 +80,7 @@ public abstract class AbstractExporter {
 
     public abstract EntityType getType();
 
-    protected abstract void exportEntity(String entityName);
+    protected abstract void exportEntity(String realmName, String entityName);
 
-    protected abstract void exportEntities();
+    protected abstract void exportEntities(String realmName);
 }

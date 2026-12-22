@@ -1,6 +1,7 @@
 package com.cycrilabs.keycloak.configurator.commands.export.boundary;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.NotFoundException;
 
 import org.apache.commons.lang3.StringUtils;
 import org.keycloak.representations.idm.ClientRepresentation;
@@ -19,53 +20,60 @@ public class ClientRoleExporter extends AbstractExporter {
     }
 
     @Override
-    protected void exportEntity(final String entityName) {
+    protected void exportEntity(final String realmName, final String entityName) {
         if (StringUtils.isNotBlank(configuration.getClient())) {
-            keycloak.realm(configuration.getRealmName())
+            keycloak.realm(realmName)
                     .clients()
                     .findByClientId(configuration.getClient())
                     .stream()
                     .findFirst()
-                    .ifPresent(client -> exportEntity(entityName, client));
+                    .ifPresent(client -> exportEntity(realmName, entityName, client));
         } else {
-            keycloak.realm(configuration.getRealmName())
+            keycloak.realm(realmName)
                     .clients()
                     .findAll()
-                    .forEach(client -> exportEntity(entityName, client));
+                    .forEach(client -> {
+                        try {
+                            exportEntity(realmName, entityName, client);
+                        } catch (final NotFoundException e) {
+                            Log.debugf("Client '%s' of realm '%s' has no role '%s'.",
+                                    client.getClientId(), realmName, entityName);
+                        }
+                    });
         }
     }
 
-    private void exportEntity(final String entityName, final ClientRepresentation client) {
-        final RoleRepresentation entity = keycloak.realm(configuration.getRealmName())
+    private void exportEntity(final String realmName, final String entityName,
+            final ClientRepresentation client) {
+        final RoleRepresentation entity = keycloak.realm(realmName)
                 .clients()
                 .get(client.getId())
                 .roles()
                 .get(entityName)
                 .toRepresentation();
         Log.infof("Exporting client role '%s'.", entity.getName());
-        writeFile(JsonUtil.toJson(entity), entity.getName(), configuration.getRealmName(),
-                client.getClientId());
+        writeFile(JsonUtil.toJson(entity), entity.getName(), realmName, client.getClientId());
     }
 
     @Override
-    protected void exportEntities() {
+    protected void exportEntities(final String realmName) {
         if (StringUtils.isNotBlank(configuration.getClient())) {
-            keycloak.realm(configuration.getRealmName())
+            keycloak.realm(realmName)
                     .clients()
                     .findByClientId(configuration.getClient())
                     .stream()
                     .findFirst()
-                    .ifPresent(this::exportEntities);
+                    .ifPresent(client -> exportEntities(realmName, client));
         } else {
-            keycloak.realm(configuration.getRealmName())
+            keycloak.realm(realmName)
                     .clients()
                     .findAll()
-                    .forEach(this::exportEntities);
+                    .forEach(client -> exportEntities(realmName, client));
         }
     }
 
-    private void exportEntities(final ClientRepresentation client) {
-        keycloak.realm(configuration.getRealmName())
+    private void exportEntities(final String realmName, final ClientRepresentation client) {
+        keycloak.realm(realmName)
                 .clients()
                 .get(client.getId())
                 .roles()
@@ -74,7 +82,7 @@ public class ClientRoleExporter extends AbstractExporter {
                     Log.infof("Exporting client role '%s' for client '%s'.", entity.getName(),
                             client.getClientId());
                     writeFile(JsonUtil.toJson(entity), entity.getName(),
-                            configuration.getRealmName(), client.getClientId());
+                            realmName, client.getClientId());
                 });
     }
 }
